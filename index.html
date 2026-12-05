@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All the rest</title>
+<style>
+  :root { --bg:#f4f1ea; --paper:#fbf9f4; --ink:#2b2a26; --muted:#77736a; --line:#d9d3c5; --accent:#4a6741; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:1rem; padding:.8rem 1.25rem; border-bottom:1px solid var(--line); background:var(--paper); }
+  header a { color:inherit; text-decoration:none; }
+  header h1 { font-size:1.1rem; margin:0; letter-spacing:.04em; }
+  #crumb { color:var(--muted); font-size:.95rem; }
+  #crumb a { color:var(--accent); }
+  main { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .list { max-width:960px; width:100%; margin:0 auto; padding:2rem 1.25rem; }
+  .filter { width:100%; padding:.6rem .8rem; border:1px solid var(--line); background:var(--paper); font:inherit; border-radius:4px; margin-bottom:1.5rem; }
+  h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:.3rem; margin:2rem 0 1rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1rem; }
+  .card { display:block; background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:1rem 1.1rem; color:inherit; text-decoration:none; box-shadow:0 1px 0 rgba(0,0,0,.04); transition:transform .15s, box-shadow .15s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.08); }
+  .card h3 { margin:0 0 .3rem; font-size:1.05rem; }
+  .card p { margin:0; color:var(--muted); font-size:.92rem; }
+  .tag { display:inline-block; margin-top:.6rem; font-size:.75rem; color:var(--accent); border:1px solid var(--accent); border-radius:99px; padding:0 .5rem; }
+  iframe { flex:1; width:100%; border:0; background:#fff; }
+  .empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <a href="#/"><h1>All the rest</h1></a>
+  <span id="crumb"></span>
+</header>
+<main id="app"></main>
+
+<script>
+const app = document.getElementById('app');
+const crumb = document.getElementById('crumb');
+let projects = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderList(filter = '') {
+  crumb.textContent = '';
+  document.title = 'All the rest';
+  const f = filter.toLowerCase();
+  const visible = projects.filter(p => !p.hidden &&
+    (p.title + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase().includes(f));
+  const groups = {};
+  visible.forEach(p => (groups[p.category || 'Sonstiges'] ??= []).push(p));
+  const html = Object.keys(groups).sort().map(cat => `
+    <h2>${esc(cat)}</h2>
+    <div class="grid">${groups[cat].map(p => `
+      <a class="card" href="#/${encodeURIComponent(p.slug)}">
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.description)}</p>
+        ${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}
+      </a>`).join('')}
+    </div>`).join('');
+  app.innerHTML = `<div class="list">
+    <input class="filter" id="q" placeholder="Projekte filtern …" value="${esc(filter)}">
+    ${html || '<p class="empty">Keine Projekte gefunden.</p>'}
+  </div>`;
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => { renderList(q.value); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+}
+
+function renderProject(slug) {
+  const p = projects.find(x => x.slug === slug);
+  if (!p) { location.hash = '#/'; return; }
+  document.title = p.title + ' · All the rest';
+  crumb.innerHTML = `/ ${esc(p.title)} · <a href="projects/${encodeURIComponent(slug)}/" target="_blank">eigenes Fenster</a>`;
+  app.innerHTML = `<iframe src="projects/${encodeURIComponent(slug)}/" title="${esc(p.title)}"></iframe>`;
+}
+
+function route() {
+  const slug = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  slug ? renderProject(slug) : renderList();
+}
+
+fetch('projects.json', { cache: 'no-store' })
+  .then(r => r.json())
+  .then(data => { projects = data; route(); })
+  .catch(() => { app.innerHTML = '<div class="list"><p class="empty">projects.json konnte nicht geladen werden.</p></div>'; });
+window.addEventListener('hashchange', route);
+</script>
+</body>
+</html>

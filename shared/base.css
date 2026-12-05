@@ -1,0 +1,5 @@
+/* Gemeinsame Grundstile für alle Projekte (optional einbinden) */
+:root { --bg:#f4f1ea; --paper:#fbf9f4; --ink:#2b2a26; --muted:#77736a; --line:#d9d3c5; --accent:#4a6741; }
+* { box-sizing:border-box; }
+body { margin:0; padding:1.5rem; background:var(--paper); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; }
+a { color:var(--accent); }

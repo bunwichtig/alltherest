@@ -1,0 +1,10 @@
+[
+  {
+    "slug": "beispiel",
+    "title": "Beispielprojekt",
+    "description": "Vorlage – zeigt, wie ein Projekt im Hub eingebunden wird.",
+    "category": "Sonstiges",
+    "status": "Vorlage",
+    "hidden": false
+  }
+]
