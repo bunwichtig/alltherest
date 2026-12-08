@@ -117,7 +117,129 @@
         "name": "Revier",
         "prefix": "Revier "
       },
-      "fallbackWeb": "https://www.thueringenforst.de/ueber-uns/forstaemter/"
+      "fallbackWeb": "https://www.thueringenforst.de/ueber-uns/forstaemter/",
+      "kontakte": {
+        "Bad Berka": {
+          "adresse": "Ilmstraße 1, 99438 Bad Berka",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-bad-berka",
+          "telefon": "036458 582-3"
+        },
+        "Bad Salzungen": {
+          "adresse": "Leimbacher Straße 52, 36433 Bad Salzungen",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-bad-salzungen",
+          "telefon": "03695 6218-0"
+        },
+        "Bleicherode-Südharz": {
+          "adresse": "Burgstraße 53, 99752 Bleicherode",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-bleicherode-suedharz",
+          "telefon": "036338 44160"
+        },
+        "Erfurt-Willrode": {
+          "adresse": "Forststraße 71, 99097 Erfurt-Egstedt",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-erfurt-willrode",
+          "telefon": "036209 4302-0"
+        },
+        "Finsterbergen": {
+          "adresse": "Friedrichrodaer Weg 3, 99894 Friedrichroda/OT Finsterbergen",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-finsterbergen",
+          "telefon": "03623 3625-0"
+        },
+        "Frauenwald": {
+          "adresse": "Allzunah 11a, 98694 Ilmenau (Frauenwald)",
+          "web": "https://www.thueringenforst.de/forstamt-frauenwald",
+          "telefon": "036782 6585"
+        },
+        "Gehren": {
+          "adresse": "Töpfergasse 27, 98694 Ilmenau (Gehren)",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-gehren",
+          "telefon": "036783 887-0"
+        },
+        "Hainich-Werratal": {
+          "adresse": "Bahnhofstraße 76, 99831 Creuzburg",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-hainich-werratal",
+          "telefon": "036926 7100-0"
+        },
+        "Heiligenstadt": {
+          "adresse": "Lindenallee 25, 37308 Heiligenstadt",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-heiligenstadt",
+          "telefon": "03606 5519-0"
+        },
+        "Heldburg": {
+          "adresse": "Burgstraße 212, 98663 Heldburg",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-heldburg",
+          "telefon": "036871 281-0"
+        },
+        "Jena-Holzland": {
+          "adresse": "Gustav-Herrmann-Straße 27, 07646 Stadtroda",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-jena-holzland",
+          "telefon": "036428 511-300"
+        },
+        "Kaltennordheim": {
+          "adresse": "Ernst-Thälmann-Straße 1, 36452 Kaltennordheim",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-kaltennordheim",
+          "telefon": "036966 836-0"
+        },
+        "Leinefelde": {
+          "adresse": "Heiligenstädter Straße 38, 37327 Leinefelde-Worbis",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-leinefelde",
+          "telefon": "03605 20096-0"
+        },
+        "Marksuhl": {
+          "adresse": "Bahnhofstraße 1, 99834 Gerstungen (OT Marksuhl)",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-marksuhl",
+          "telefon": "036925 2680-0"
+        },
+        "Neuhaus": {
+          "adresse": "Am Forsthaus 4, 98724 Neuhaus am Rennweg",
+          "web": "https://www.thueringenforst.de/forstamt-neuhaus",
+          "telefon": "03679 7260-0"
+        },
+        "Neustadt": {
+          "adresse": "Karl-Liebknecht-Straße 2, 07806 Neustadt an der Orla",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-neustadt",
+          "telefon": "036481 248-6"
+        },
+        "Oberhof": {
+          "adresse": "Breitscheidstraße 4, 98559 Oberhof",
+          "web": "https://www.thueringenforst.de/forstamt-oberhof",
+          "telefon": "036842 526-0"
+        },
+        "Saalfeld-Rudolstadt": {
+          "adresse": "Paulinzella 2, 07426 Königsee",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-saalfeld-rudolstadt"
+        },
+        "Schleiz": {
+          "adresse": "Heinrichsruh Nr. 10, 07907 Schleiz",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-schleiz",
+          "telefon": "03663 4899-90"
+        },
+        "Schmalkalden": {
+          "adresse": "Schlossberg 11, 98574 Schmalkalden",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-schmalkalden",
+          "telefon": "03683 6932-0"
+        },
+        "Schönbrunn": {
+          "adresse": "Eisfelder Straße 23, 98667 Schleusegrund/OT Schönbrunn",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-schoenbrunn",
+          "telefon": "036874 380-0"
+        },
+        "Sondershausen": {
+          "adresse": "Possenallee 54, 99706 Sondershausen",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-sondershausen",
+          "telefon": "03632 7139-20"
+        },
+        "Sonneberg": {
+          "adresse": "Bettelhecker Straße 24, 96515 Sonneberg",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-sonneberg",
+          "telefon": "03675 8978-0"
+        },
+        "Weida": {
+          "adresse": "Bahnhofstraße 29, 07570 Weida",
+          "web": "https://www.thueringenforst.de/ueber-uns/standorte/forstaemter/forstamt-weida",
+          "telefon": "036603 71499-0"
+        }
+      },
+      "kontakteQuelle": "thueringenforst.de/ueber-uns/forstaemter (abgerufen 2026-12-08)"
     },
     "Sachsen-Anhalt": {
       "type": "wms",

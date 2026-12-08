@@ -416,9 +416,9 @@
       } catch (e) { return null; }
     }
 
-    function setLink(id, value, href) {
+    function setLink(id, value, href, empty = NA) {
       const el = $(id);
-      el.textContent = value || NA;
+      el.textContent = value || empty;
       if (value) { el.href = href; el.classList.remove("pointer-events-none", "text-stone-400"); }
       else { el.removeAttribute("href"); el.classList.add("pointer-events-none", "text-stone-400"); }
     }
@@ -458,8 +458,9 @@
         const emailRaw = r.email || a.email || orv.email || oa.email || null;
         const emailTxt = r.email || a.email || src(null, orv.email || oa.email);
         const mail = emailRaw ? `mailto:${emailRaw}?subject=${encodeURIComponent("Anfrage " + (r.label || a.label || "Forst") + ": " + placeName)}` : null;
-        setLink("phoneLink", phoneTxt, tel(phoneRaw)); setBtn("callBtn", tel(phoneRaw));
-        setLink("emailLink", emailTxt, mail); setBtn("mailBtn", mail);
+        const leer = "keine Angabe – siehe Website";
+        setLink("phoneLink", phoneTxt, tel(phoneRaw), leer); setBtn("callBtn", tel(phoneRaw));
+        setLink("emailLink", emailTxt, mail, leer); setBtn("mailBtn", mail);
         setBtn("portalBtn", a.web || r.web || orv.website || oa.website || f.fallbackWeb);
         return;
       }

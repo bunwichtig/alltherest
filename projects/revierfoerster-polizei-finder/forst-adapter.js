@@ -78,6 +78,19 @@
       if (!res.ok) return null;
       const feats = parseFeatures(await res.text(), cfg.format);
       const amt = pick(feats, cfg.amt), revier = pick(feats, cfg.revier);
+      // Kontakt-Ergänzung aus der zusammengestellten Liste (forst-quellen.json → kontakte)
+      if (amt && cfg.kontakte) {
+        const norm = x => String(x || "").toLowerCase().replace(/[^a-zäöüß]/g, "");
+        const key = Object.keys(cfg.kontakte).find(k => norm(k) === norm(amt.name));
+        const k = key && cfg.kontakte[key];
+        if (k) {
+          amt.address = amt.address || k.adresse || null;
+          amt.phone = amt.phone || k.telefon || null;
+          amt.email = amt.email || k.email || null;
+          amt.web = amt.web || k.web || null;
+          amt.ausListe = true;
+        }
+      }
       if (!amt && !revier) return null;
       return { official: true, org: cfg.org, amt, revier, lizenz: cfg.lizenz, hinweis: cfg.hinweis || null, fallbackWeb: cfg.fallbackWeb || null };
     } catch (e) { return null; } finally { clearTimeout(t); }
