@@ -260,6 +260,8 @@
     // Alle Daten kommen live aus OpenStreetMap (Nominatim + Overpass). Nichts ist fest hinterlegt.
     const OVERPASS = [
       "https://overpass-api.de/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter",
       "https://overpass.kumi.systems/api/interpreter"
     ];
     const NA = "keine Angabe in OSM";
@@ -273,7 +275,19 @@
     function initMap(lat = FALLBACK.lat, lon = FALLBACK.lon) {
       if (!map) {
         map = L.map("map").setView([lat, lon], 12);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+        const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        let errs = 0;
+        osm.on("tileerror", () => {
+          if (++errs !== 3) return;
+          map.removeLayer(osm);
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            maxZoom: 19, subdomains: "abcd",
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          }).addTo(map);
+        });
       } else {
         map.setView([lat, lon], 12);
       }
@@ -303,17 +317,23 @@
     }
 
     async function overpass(query) {
-      for (const url of OVERPASS) {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 20000);
-        try {
-          const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), signal: ctrl.signal });
-          clearTimeout(t);
-          if (res.ok) return (await res.json()).elements || [];
-        } catch (e) { clearTimeout(t); }
-      }
-      return null; // alle Server nicht erreichbar
+      const ctrls = OVERPASS.map(() => new AbortController());
+      const t = setTimeout(() => ctrls.forEach(c => c.abort()), 60000);
+      try {
+        const els = await Promise.any(OVERPASS.map(async (url, i) => {
+          const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), signal: ctrls[i].signal });
+          const j = JSON.parse(await res.text()); // Fehlerseiten sind HTML -> wirft
+          if (!Array.isArray(j.elements) || j.remark?.includes("error")) throw new Error("bad");
+          return j.elements;
+        }));
+        ctrls.forEach(c => c.abort());
+        return els;
+      } catch (e) { return null; } finally { clearTimeout(t); }
     }
+
+    // Kurzzeit-Cache (1 Tag) je ~1 km-Raster, damit Wiederholungen sofort laden
+    function cacheGet(k) { try { const v = JSON.parse(localStorage.getItem(k)); return v && Date.now() - v.t < 864e5 ? v.d : null; } catch (e) { return null; } }
+    function cacheSet(k, d) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch (e) {} }
 
     function toPlace(el, lat, lon) {
       const elLat = el.lat ?? el.center?.lat, elLon = el.lon ?? el.center?.lon;
@@ -340,19 +360,17 @@
         .sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || a.distance - b.distance)[0] || null;
     }
 
-    async function fetchLive(lat, lon) {
+    async function liveQuery(kind, lat, lon) {
+      const key = `rpf:${kind}:${lat.toFixed(2)},${lon.toFixed(2)}`;
+      const hit = cacheGet(key);
+      if (hit) return hit;
       const a = `(around:30000,${lat},${lon})`;
-      const q = `[out:json][timeout:18];(
-        nwr["amenity"="police"]${a};
-        nwr["office"="forestry"]${a};
-        nwr["government"="forestry"]${a};
-        nwr["name"~"Försterei|Forstamt|Forstrevier|Oberförsterei|Revierförsterei|Forsthaus"]["amenity"!="restaurant"]["tourism"!~"."]${a};
-      );out center tags;`;
+      const q = kind === "police"
+        ? `[out:json][timeout:50];nwr["amenity"="police"]${a};out center tags;`
+        : `[out:json][timeout:50];(nwr["office"="forestry"]${a};nwr["government"="forestry"]${a};nwr["name"~"Försterei|Forstamt|Forstrevier"]["amenity"!~"."]["tourism"!~"."]["highway"!~"."]${a};);out center tags;`;
       const els = await overpass(q);
-      if (els === null) return null;
-      const police = els.filter(e => e.tags?.amenity === "police");
-      const forst = els.filter(e => e.tags?.amenity !== "police");
-      return { police: nearest(police, lat, lon), forst: nearest(forst, lat, lon) };
+      if (els) cacheSet(key, els);
+      return els;
     }
 
     function setLink(id, value, href) {
@@ -431,30 +449,39 @@
         }
       } catch (e) { console.warn("Reverse Geocoding nicht erreichbar:", e); }
 
-      const live = await fetchLive(lat, lon);
-      if (!live) {
-        setStatus("warn", "OpenStreetMap-Server gerade nicht erreichbar. Bitte gleich nochmal versuchen. Im Notfall 110.");
-        fillForst(null, stateName, placeName); fillPolice(null, stateName);
-        return;
-      }
-      fillForst(live.forst, stateName, placeName);
-      fillPolice(live.police, stateName);
-
+      setStatus("loading", "Dienststellen werden live aus OpenStreetMap geladen (kann bis zu 30 s dauern) …");
       [userMarker, revierMarker, policeMarker].forEach(m => m && map.removeLayer(m));
       revierMarker = policeMarker = null;
       const pts = [[lat, lon]];
       userMarker = L.marker([lat, lon]).addTo(map).bindPopup(`<b>Dein Standort</b><br>${esc(placeName)}`).openPopup();
-      if (live.forst) {
-        revierMarker = L.marker([live.forst.lat, live.forst.lon], { icon: createBadgeIcon("#059669", "F") }).addTo(map)
-          .bindPopup(`<b>${esc(live.forst.name || "Försterei")}</b><br>${esc(live.forst.address || "")}`);
-        pts.push([live.forst.lat, live.forst.lon]);
+      const fit = () => pts.length > 1 && map.fitBounds(L.latLngBounds(pts), { padding: [50, 50] });
+
+      const [polEls, forstEls] = await Promise.all([
+        liveQuery("police", lat, lon).then(els => {
+          const p = els && nearest(els, lat, lon);
+          fillPolice(p, stateName);
+          if (p) {
+            policeMarker = L.marker([p.lat, p.lon], { icon: createBadgeIcon("#075985", "P") }).addTo(map)
+              .bindPopup(`<b>${esc(p.name || "Polizei")}</b><br>${esc(p.address || "")}`);
+            pts.push([p.lat, p.lon]); fit();
+          }
+          return els;
+        }),
+        liveQuery("forst", lat, lon).then(els => {
+          const f = els && nearest(els, lat, lon);
+          fillForst(f, stateName, placeName);
+          if (f) {
+            revierMarker = L.marker([f.lat, f.lon], { icon: createBadgeIcon("#059669", "F") }).addTo(map)
+              .bindPopup(`<b>${esc(f.name || "Försterei")}</b><br>${esc(f.address || "")}`);
+            pts.push([f.lat, f.lon]); fit();
+          }
+          return els;
+        })
+      ]);
+      if (!polEls && !forstEls) {
+        setStatus("warn", "OpenStreetMap-Server gerade überlastet. Bitte gleich nochmal versuchen. Im Notfall 110.");
+        return;
       }
-      if (live.police) {
-        policeMarker = L.marker([live.police.lat, live.police.lon], { icon: createBadgeIcon("#075985", "P") }).addTo(map)
-          .bindPopup(`<b>${esc(live.police.name || "Polizei")}</b><br>${esc(live.police.address || "")}`);
-        pts.push([live.police.lat, live.police.lon]);
-      }
-      if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50] });
 
       setStatus("success", `Standort: ${placeName} (${stateName}) – Daten live aus OpenStreetMap.`);
     }
