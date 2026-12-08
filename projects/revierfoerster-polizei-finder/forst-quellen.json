@@ -1,0 +1,73 @@
+{
+  "_info": "Amtliche Forst-Zuständigkeit je Bundesland. type=wms: Live-Abfrage per GetFeatureInfo. type=link: kein öffentlicher Dienst gefunden, nur Verweis auf die Landesforstverwaltung. Stand: 2026-12-08.",
+  "laender": {
+    "Mecklenburg-Vorpommern": {
+      "type": "wms", "org": "Landesforst MV",
+      "url": "https://www.geodaten-mv.de/dienste/forst_struktur_wms", "layers": "reviere,aemter", "format": "application/vnd.ogc.gml",
+      "lizenz": "Forststruktur © Landesforst MV (dl-de/by-nc-1-0)",
+      "overlay": "reviere",
+      "amt": { "match": "fa_leiter", "name": "fa_txt", "leiter": "fa_leiter", "strasse": "strasse", "plz": "plz", "ort": "ort", "telefon": "telefon", "email": "email", "web": "internet", "prefix": "Forstamt " },
+      "revier": { "match": "fr_txt", "name": "fr_txt" }
+    },
+    "Brandenburg": {
+      "type": "wms", "org": "Landesbetrieb Forst Brandenburg",
+      "url": "https://www.brandenburg-forst.de/geoserver/IFUEK/ows", "layers": "AM.ForestManagementArea", "format": "application/json",
+      "lizenz": "Forstreviere © Landesbetrieb Forst Brandenburg",
+      "overlay": "AM.ForestManagementArea",
+      "amt": { "match": "foa_name", "name": "foa_name", "prefix": "Oberförsterei " },
+      "revier": { "match": "rev_name", "name": "rev_name" },
+      "fallbackWeb": "https://forst.brandenburg.de/lfb/de/ueber-uns/standorte/"
+    },
+    "Berlin": {
+      "type": "wms", "org": "Berliner Forsten",
+      "url": "https://gdi.berlin.de/services/wms/forstverwalt", "layers": "b_forstverwalt", "format": "application/json",
+      "lizenz": "Verwaltungseinheiten © Berliner Forsten (dl-de/zero-2-0)",
+      "overlay": "a_forstverwalt_grenzen",
+      "amt": { "match": "foa_name", "name": "foa_name", "prefix": "Forstamt " },
+      "revier": { "match": "rev_name", "name": "rev_name", "prefix": "Revierförsterei " },
+      "fallbackWeb": "https://www.berlin.de/forsten/ueber-uns/forstaemter-und-reviere/"
+    },
+    "Nordrhein-Westfalen": {
+      "type": "wms", "org": "Wald und Holz NRW",
+      "url": "https://www.wms.nrw.de/umwelt/waldNRW", "layers": "forstamtsgrenzen_nrw,forstbetriebsbezirke_nrw", "format": "text/plain",
+      "lizenz": "© Landesbetrieb Wald und Holz NRW",
+      "overlay": "forstbetriebsbezirke_nrw",
+      "amt": { "match": "Website", "name": "Regionalforstamt", "strasse": "Straße", "ort": "Gemeinde", "telefon": "Erreichbar in Kernarbeitszeiten", "email": "E-Mail", "web": "Website", "prefix": "Regionalforstamt " },
+      "revier": { "match": "Forstbetriebsbezirk", "name": "Forstbetriebsbezirk", "vorname": "Vorname", "nachname": "Name", "strasse": "Straße", "hausnr": "Hausnummer", "plz": "PLZ", "ort": "Ort", "telefon": "Telefon", "mobil": "Mobil", "email": "E-Mail", "prefix": "Forstbetriebsbezirk " }
+    },
+    "Thüringen": {
+      "type": "wms", "org": "ThüringenForst",
+      "url": "https://www.geoproxy.geoportal-th.de/geoproxy/services/forst/FORST", "layers": "hoheitsstruktur", "format": "application/vnd.ogc.gml",
+      "lizenz": "Hoheitsstruktur © ThüringenForst (dl-de/by-2-0)",
+      "overlay": "hoheitsstruktur",
+      "amt": { "match": "Forstamt", "name": "Forstamt", "prefix": "Forstamt " },
+      "revier": { "match": "Revier", "name": "Revier", "prefix": "Revier " },
+      "fallbackWeb": "https://www.thueringenforst.de/ueber-uns/forstaemter/"
+    },
+    "Sachsen-Anhalt": {
+      "type": "wms", "org": "Landeszentrum Wald Sachsen-Anhalt",
+      "url": "https://www.geodatenportal.sachsen-anhalt.de/gfds/ws/wms/cae0ec72-a43f-71b5/GDI-LSA_LZW/ows.wms", "layers": "Forstaemter,Reviere", "format": "application/vnd.ogc.gml",
+      "lizenz": "© Landeszentrum Wald Sachsen-Anhalt",
+      "overlay": "Reviere",
+      "amt": { "match": "FA_NAME", "name": "FA_NAME", "prefix": "Betreuungsforstamt " },
+      "revier": { "match": "RV_NAME", "name": "RV_NAME", "prefix": "Revier " },
+      "fallbackWeb": "https://landeszentrumwald.sachsen-anhalt.de/"
+    },
+    "Bayern": {
+      "type": "wms", "org": "Bayerische Forstverwaltung (AELF)",
+      "url": "https://gdiserv.bayern.de/srv1970/services/verwaltungsatlas_stmelf_view-wms", "layers": "LandwirtschaftsForstverwaltungFlaeche", "format": "text/plain",
+      "lizenz": "Verwaltungsatlas Bayern (CC BY-SA 4.0)",
+      "amt": { "match": "bezeichnung", "filterField": "behoerdenUntergruppe", "filterValue": "aemter-ernaehrung-landwirtschaft-forsten", "name": "bezeichnung", "strasse": "anschriftStrasse", "plz": "anschriftPlz", "ort": "anschriftOrt", "telefon": "telefon", "email": "email", "web": "homepage" },
+      "hinweis": "Revierebene ist in Bayern nicht öffentlich als Dienst verfügbar – das AELF vermittelt an den Revierleiter."
+    },
+    "Baden-Württemberg": { "type": "link", "org": "Landesforstverwaltung BW (untere Forstbehörden an den Landratsämtern)", "web": "https://www.forstbw.de/" },
+    "Hessen": { "type": "link", "org": "HessenForst", "web": "https://www.hessen-forst.de/" },
+    "Niedersachsen": { "type": "link", "org": "Niedersächsische Landesforsten / Landwirtschaftskammer", "web": "https://www.landesforsten.de/" },
+    "Sachsen": { "type": "link", "org": "Staatsbetrieb Sachsenforst", "web": "https://www.sachsenforst.de/" },
+    "Rheinland-Pfalz": { "type": "link", "org": "Landesforsten Rheinland-Pfalz", "web": "https://www.wald.rlp.de/" },
+    "Saarland": { "type": "link", "org": "SaarForst Landesbetrieb", "web": "https://www.saarland.de/saarforst" },
+    "Schleswig-Holstein": { "type": "link", "org": "Schleswig-Holsteinische Landesforsten", "web": "https://www.forst-sh.de/" },
+    "Hamburg": { "type": "link", "org": "Revierförstereien Hamburg", "web": "https://www.hamburg.de/" },
+    "Bremen": { "type": "link", "org": "Umweltbehörde Bremen", "web": "https://www.bauumwelt.bremen.de/" }
+  }
+}
