@@ -72,7 +72,7 @@ function renderProject(slug) {
   if (!p) { location.hash = '#/'; return; }
   document.title = p.title + ' · All the rest';
   crumb.innerHTML = `/ ${esc(p.title)} · <a href="projects/${encodeURIComponent(slug)}/" target="_blank">eigenes Fenster</a>`;
-  app.innerHTML = `<iframe src="projects/${encodeURIComponent(slug)}/" title="${esc(p.title)}"></iframe>`;
+  app.innerHTML = `<iframe allow="geolocation" src="projects/${encodeURIComponent(slug)}/" title="${esc(p.title)}"></iframe>`;
 }
 
 function route() {
