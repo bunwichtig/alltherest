@@ -430,14 +430,16 @@
     const tel = p => p ? "tel:" + p.split(";")[0].replace(/[^\d+]/g, "") : null;
     const km = d => d < 0.1 ? "Vor Ort" : `${d.toFixed(1)} km`;
 
-    function fillForst(f, stateName, placeName) {
+    function fillForst(f, stateName, placeName, cfg = null) {
       $("stateBadge").textContent = stateName;
       if (!f) {
+        $("forstLabel").textContent = cfg ? "Kein amtlicher Live-Dienst in " + stateName : "Försterei / Forstamt";
         $("revierName").textContent = "Keine Försterei im Umkreis von 30 km in OSM";
-        ["forstamtName", "foresterName", "foresterRole", "officeAddress", "officeHours"].forEach(id => $(id).textContent = "–");
+        ["foresterName", "foresterRole", "officeAddress", "officeHours"].forEach(id => $(id).textContent = "–");
+        $("forstamtName").textContent = cfg ? "Zuständig: " + cfg.org + " (Website)" : "–";
         $("distanceText").textContent = "– km";
         setLink("phoneLink", null); setLink("emailLink", null);
-        setBtn("callBtn", null); setBtn("mailBtn", null); setBtn("portalBtn", null);
+        setBtn("callBtn", null); setBtn("mailBtn", null); setBtn("portalBtn", cfg ? (cfg.web || cfg.fallbackWeb) : null);
         return;
       }
       if (f.official) {
@@ -569,7 +571,7 @@
           if (stale()) return els;
           const f = els && nearest(els, lat, lon);
           if (f && cfg) Object.assign(f, { landOrg: cfg.org, landWeb: cfg.web || cfg.fallbackWeb });
-          fillForst(f, stateName, placeName); showMarker(f);
+          fillForst(f, stateName, placeName, cfg); showMarker(f);
           return els;
         })
       ]);
