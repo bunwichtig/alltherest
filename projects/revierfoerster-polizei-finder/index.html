@@ -29,7 +29,7 @@
         </div>
         <div>
           <h1 class="text-xl font-bold tracking-tight">Revierförster- &amp; Polizeistation-Finder</h1>
-          <p class="text-stone-200 text-xs sm:text-sm">Zuständiges Forstrevier &amp; nächstgelegene Polizeidienststelle per GPS oder PLZ/Ort</p>
+          <p class="text-stone-200 text-xs sm:text-sm">Nächste Försterei &amp; Polizeidienststelle (live aus OSM) per GPS oder PLZ/Ort</p>
         </div>
       </div>
       <button id="locateBtn" onclick="locateUser()"
@@ -99,7 +99,7 @@
                 RF
               </div>
               <div>
-                <div class="text-xs text-stone-500">Zuständige Revierleitung</div>
+                <div class="text-xs text-stone-500">Nächstgelegene Försterei / Forstamt</div>
                 <div id="foresterName" class="text-base font-bold text-stone-900">–</div>
                 <div id="foresterRole" class="text-xs text-emerald-700 font-medium">Revierförster/in</div>
               </div>
@@ -112,7 +112,7 @@
               </div>
               <div>
                 <span class="block text-xs text-stone-500">Sprechzeiten</span>
-                <span id="officeHours" class="font-medium text-stone-800">Do 14:00–17:00 Uhr &amp; n. V.</span>
+                <span id="officeHours" class="font-medium text-stone-800">–</span>
               </div>
               <div>
                 <span class="block text-xs text-stone-500">Telefon / Mobil</span>
@@ -145,9 +145,9 @@
           <a id="mailBtn" href="#" class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 bg-stone-800 hover:bg-stone-700 text-white text-sm font-medium px-3.5 py-2.5 rounded-xl transition">
             E-Mail
           </a>
-          <a id="portalBtn" href="https://www.wald-mv.de" target="_blank" rel="noopener noreferrer"
+          <a id="portalBtn" href="#" target="_blank" rel="noopener noreferrer"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-1 border border-stone-300 hover:bg-stone-50 text-stone-700 text-sm font-medium px-3.5 py-2.5 rounded-xl transition">
-            Landesforst-Portal ↗
+            Website / OSM ↗
           </a>
         </div>
       </section>
@@ -176,7 +176,7 @@
                 P
               </div>
               <div>
-                <div class="text-xs text-stone-500">Zuständige Wache / Revier</div>
+                <div class="text-xs text-stone-500">Nächstgelegene Wache</div>
                 <div id="policeUnitTitle" class="text-base font-bold text-stone-900">–</div>
                 <div id="policeSourceTag" class="text-xs text-sky-800 font-medium">Polizeirevier / Polizeistation</div>
               </div>
@@ -222,9 +222,9 @@
           <a href="tel:110" class="inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl transition">
             Notruf 110
           </a>
-          <a id="policePortalBtn" href="https://www.polizei.mvnet.de" target="_blank" rel="noopener noreferrer"
+          <a id="policePortalBtn" href="#" target="_blank" rel="noopener noreferrer"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-1 border border-stone-300 hover:bg-stone-50 text-stone-700 text-sm font-medium px-3.5 py-2.5 rounded-xl transition">
-            Onlinewache ↗
+            Website / OSM ↗
           </a>
         </div>
       </section>
@@ -246,7 +246,7 @@
       </div>
       <div id="map"></div>
       <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-900">
-        <strong>Hinweis:</strong> Forstreviergrenzen orientieren sich an Waldbesitzarten und Flurstücken. Polizeistationen werden live über OpenStreetMap-Daten im Umkreis ermittelt und durch amtliche Landesverzeichnisse ergänzt. In akuten Notfällen immer direkt <strong>110</strong> wählen.
+        <strong>Hinweis:</strong> Alle Angaben werden live aus OpenStreetMap geladen (nächstgelegener Eintrag im Umkreis von 30 km). Das ist nicht zwingend die amtlich zuständige Stelle; fehlende Felder sind in OSM nicht erfasst. In akuten Notfällen immer direkt <strong>110</strong> wählen.
       </div>
     </section>
 
@@ -257,235 +257,23 @@
   </footer>
 
   <script>
-    const REVIERE = [
-      {
-        id: "mv-wismar",
-        name: "Forstrevier Wismar / Perniek",
-        forstamt: "Forstamt Gädebehn – Landesforst MV",
-        state: "Mecklenburg-Vorpommern",
-        forester: "Revierleiter/in Forstrevier Wismar",
-        role: "Revierförster/in (Landesforstanstalt MV)",
-        address: "Forsthof / Dienstsitz nahe 23966 Wismar",
-        hours: "Do 14:00–17:00 Uhr & nach Vereinbarung",
-        phone: "+49 3841 30340",
-        email: "gaedebehn@lfoa-mv.de",
-        lat: 53.8925,
-        lon: 11.4650,
-        portal: "https://www.wald-mv.de/Forstaemter/Gaedebehn/"
-      },
-      {
-        id: "mv-pinnow",
-        name: "Forstrevier Pinnow / Raben Steinfeld",
-        forstamt: "Forstamt Radelübbe – Landesforst MV",
-        state: "Mecklenburg-Vorpommern",
-        forester: "Revierleiter/in Forstrevier Pinnow",
-        role: "Revierförster/in (Landesforstanstalt MV)",
-        address: "Dienstsitz 19065 Pinnow / Umgebung Schweriner See",
-        hours: "Do 14:00–17:00 Uhr & nach Vereinbarung",
-        phone: "+49 38850 6190",
-        email: "radeluebbe@lfoa-mv.de",
-        lat: 53.6012,
-        lon: 11.5245,
-        portal: "https://www.wald-mv.de/Forstaemter/Radeluebbe/"
-      },
-      {
-        id: "ni-harz",
-        name: "Forstrevier Braunlage / Elend",
-        forstamt: "Niedersächsische Landesforsten – Forstamt Clausthal",
-        state: "Niedersachsen / Sachsen-Anhalt",
-        forester: "Revierleiter/in Forstrevier Oberharz",
-        role: "Revierförster/in",
-        address: "38875 Elend / Oberharz",
-        hours: "Di & Do 09:00–12:00 Uhr",
-        phone: "+49 5323 98920",
-        email: "poststelle@nfa-clausthal.niedersachsen.de",
-        lat: 51.7460,
-        lon: 10.6845,
-        portal: "https://www.landesforsten.de/wir/forstaemter/"
-      },
-      {
-        id: "by-garmisch",
-        name: "Forstrevier Garmisch-Partenkirchen",
-        forstamt: "Bayerische Staatsforsten – Forstbetrieb Oberammergau",
-        state: "Bayern",
-        forester: "Revierleiter/in Forstrevier Garmisch",
-        role: "Revierleiter/in (BaySF)",
-        address: "82467 Garmisch-Partenkirchen",
-        hours: "Nach telefonischer Vereinbarung",
-        phone: "+49 8822 92180",
-        email: "info-oberammergau@baysf.de",
-        lat: 47.4921,
-        lon: 11.0958,
-        portal: "https://www.baysf.de/de/ueber-uns/standorte.html"
-      }
+    // Alle Daten kommen live aus OpenStreetMap (Nominatim + Overpass). Nichts ist fest hinterlegt.
+    const OVERPASS = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter"
     ];
-
-    const POLIZEI_REFERENZ = [
-      {
-        name: "Polizeihauptrevier Wismar",
-        org: "Polizeiinspektion Wismar – Landespolizei MV",
-        state: "Mecklenburg-Vorpommern",
-        address: "Rostocker Straße 78, 23970 Wismar",
-        hours: "Durchgehend besetzt (24/7)",
-        phone: "+49 3841 2030",
-        lat: 53.8963,
-        lon: 11.4804,
-        portal: "https://www.polizei.mvnet.de/Ihre-Polizei/Polizeipraesidium-Rostock/PI-Wismar/"
-      },
-      {
-        name: "Polizeihauptrevier Schwerin",
-        org: "Polizeiinspektion Schwerin – Landespolizei MV",
-        state: "Mecklenburg-Vorpommern",
-        address: "Graf-Yorck-Straße 6, 19061 Schwerin",
-        hours: "Durchgehend besetzt (24/7)",
-        phone: "+49 385 51802224",
-        lat: 53.6062,
-        lon: 11.4168,
-        portal: "https://www.polizei.mvnet.de/Ihre-Polizei/Polizeipraesidium-Rostock/PI-Schwerin/"
-      },
-      {
-        name: "Polizeistation Braunlage",
-        org: "Polizeiinspektion Goslar – Polizei Niedersachsen",
-        state: "Niedersachsen",
-        address: "Herzog-Wilhelm-Straße 26, 38700 Braunlage",
-        hours: "Tagdienst & Notrufzentrale 24/7",
-        phone: "+49 5520 93260",
-        lat: 51.7259,
-        lon: 10.6108,
-        portal: "https://www.onlinewache.polizei.niedersachsen.de/"
-      },
-      {
-        name: "Polizeiinspektion Garmisch-Partenkirchen",
-        org: "Polizeipräsidium Oberbayern Süd – Polizei Bayern",
-        state: "Bayern",
-        address: "Münchner Straße 10, 82467 Garmisch-Partenkirchen",
-        hours: "Durchgehend besetzt (24/7)",
-        phone: "+49 8821 9170",
-        lat: 47.4988,
-        lon: 11.1011,
-        portal: "https://www.polizei.bayern.de/wir-ueber-uns/dienststellen/index.html"
-      }
-    ];
-
-    const LANDESPORTALE = {
-      "Mecklenburg-Vorpommern": {
-        forstamt: "Landesforstanstalt Mecklenburg-Vorpommern (LFoA MV)",
-        portal: "https://www.wald-mv.de/Forstaemter/",
-        phone: "+49 39994 790",
-        email: "poststelle@lfoa-mv.de",
-        policeOrg: "Landespolizei Mecklenburg-Vorpommern",
-        policePhone: "+49 385 51800",
-        policePortal: "https://www.polizei.mvnet.de/Onlinewache/"
-      },
-      "Schleswig-Holstein": {
-        forstamt: "Schleswig-Holsteinische Landesforsten (SHLF)",
-        portal: "https://www.forst-sh.de/foerstereien/",
-        phone: "+49 4321 55920",
-        email: "info@forst-sh.de",
-        policeOrg: "Landespolizei Schleswig-Holstein",
-        policePhone: "+49 431 1600",
-        policePortal: "https://www.schleswig-holstein.de/DE/landesregierung/ministerien-behoerden/POLIZEI/Onlinewache/onlinewache_node.html"
-      },
-      "Niedersachsen": {
-        forstamt: "Niedersächsische Landesforsten (NLF)",
-        portal: "https://www.landesforsten.de/wir/forstaemter/",
-        phone: "+49 531 12980",
-        email: "poststelle@nlf.niedersachsen.de",
-        policeOrg: "Polizei Niedersachsen",
-        policePhone: "+49 511 1090",
-        policePortal: "https://www.onlinewache.polizei.niedersachsen.de/"
-      },
-      "Brandenburg": {
-        forstamt: "Landesbetrieb Forst Brandenburg (LFB)",
-        portal: "https://forst.brandenburg.de/lfb/de/service/oberfoerstereien/",
-        phone: "+49 3334 27590",
-        email: "lfb@lfb.brandenburg.de",
-        policeOrg: "Polizei Brandenburg",
-        policePhone: "+49 331 2830",
-        policePortal: "https://polizei.brandenburg.de/onlineservice/internetwache"
-      },
-      "Bayern": {
-        forstamt: "Bayerische Staatsforsten (BaySF) / AELF",
-        portal: "https://www.baysf.de/de/ueber-uns/standorte.html",
-        phone: "+49 941 69090",
-        email: "zentrale@baysf.de",
-        policeOrg: "Bayerische Polizei",
-        policePhone: "+49 89 21920",
-        policePortal: "https://www.polizei.bayern.de/wir-ueber-uns/dienststellen/index.html"
-      },
-      "Baden-Württemberg": {
-        forstamt: "ForstBW – Forstliche Reviere",
-        portal: "https://www.forstbw.de/wir-vor-ort/",
-        phone: "+49 7071 75410",
-        email: "info@forstbw.de",
-        policeOrg: "Polizei Baden-Württemberg",
-        policePhone: "+49 711 2310",
-        policePortal: "https://www.polizei-bw.de/internetwache/"
-      },
-      "Nordrhein-Westfalen": {
-        forstamt: "Wald und Holz NRW – Regionalforstämter",
-        portal: "https://www.wald-und-holz.nrw.de/ueber-uns/einrichtungen/regionalforstaemter",
-        phone: "+49 251 917970",
-        email: "info@wald-und-holz.nrw.de",
-        policeOrg: "Polizei Nordrhein-Westfalen",
-        policePhone: "+49 211 87101",
-        policePortal: "https://internetwache.polizei.nrw/"
-      },
-      "Hessen": {
-        forstamt: "HessenForst – Forstämter & Reviere",
-        portal: "https://www.hessen-forst.de/forstaemter/",
-        phone: "+49 561 31670",
-        email: "landesbetrieb@forst.hessen.de",
-        policeOrg: "Polizei Hessen",
-        policePhone: "+49 611 3530",
-        policePortal: "https://onlinewache.polizei.hessen.de/"
-      },
-      "Sachsen": {
-        forstamt: "Staatsbetrieb Sachsenforst",
-        portal: "https://www.sbs.sachsen.de/forstbezirke-und-reviere-7584.html",
-        phone: "+49 3501 5420",
-        email: "poststelle.sbs@smekul.sachsen.de",
-        policeOrg: "Polizei Sachsen",
-        policePhone: "+49 351 4830",
-        policePortal: "https://www.polizei.sachsen.de/onlinewache/"
-      },
-      "Thüringen": {
-        forstamt: "ThüringenForst – Forstämter",
-        portal: "https://www.thueringenforst.de/ueber-thueringenforst/forstaemter/",
-        phone: "+49 361 3789800",
-        email: "zentrale@forst.thueringen.de",
-        policeOrg: "Thüringer Polizei",
-        policePhone: "+49 361 574312000",
-        policePortal: "https://polizei.thueringen.de/onlinewache"
-      },
-      "Rheinland-Pfalz": {
-        forstamt: "Landesforsten Rheinland-Pfalz",
-        portal: "https://www.wald.rlp.de/landesforsten/forstaemter",
-        phone: "+49 6321 67990",
-        email: "zentrale@wald-rlp.de",
-        policeOrg: "Polizei Rheinland-Pfalz",
-        policePhone: "+49 6131 650",
-        policePortal: "https://www.polizei.rlp.de/onlinewache"
-      },
-      "Sachsen-Anhalt": {
-        forstamt: "Landesforstbetrieb Sachsen-Anhalt",
-        portal: "https://landesforst.sachsen-anhalt.de/",
-        phone: "+49 391 56701",
-        email: "poststelle@lfb.mlu.sachsen-anhalt.de",
-        policeOrg: "Polizei Sachsen-Anhalt",
-        policePhone: "+49 391 56701",
-        policePortal: "https://polizei.sachsen-anhalt.de/das-sind-wir/polizei-interaktiv/e-revier"
-      }
-    };
+    const NA = "keine Angabe in OSM";
+    const FALLBACK = { lat: 53.8925, lon: 11.4650, label: "Wismar (Standard)" };
 
     let map, userMarker, revierMarker, policeMarker;
 
-    function initMap(lat = 53.8925, lon = 11.4650) {
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const $ = id => document.getElementById(id);
+
+    function initMap(lat = FALLBACK.lat, lon = FALLBACK.lon) {
       if (!map) {
         map = L.map("map").setView([lat, lon], 12);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(map);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
       } else {
         map.setView([lat, lon], 12);
       }
@@ -495,296 +283,194 @@
       return L.divIcon({
         className: "",
         html: `<div style="background:${bgColor};color:#fff;width:30px;height:30px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${label}</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15],
-        popupAnchor: [0, -15]
+        iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15]
       });
     }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) ** 2;
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function setStatus(type, msg) {
-      const banner = document.getElementById("statusBanner");
-      const spinner = document.getElementById("statusSpinner");
-      const text = document.getElementById("statusText");
-      text.textContent = msg;
-
-      if (type === "loading") {
-        banner.className = "flex items-center gap-3 text-sm bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl px-4 py-3";
-        spinner.classList.remove("hidden");
-      } else if (type === "success") {
-        banner.className = "flex items-center gap-3 text-sm bg-emerald-100/80 text-emerald-950 border border-emerald-300 rounded-xl px-4 py-3";
-        spinner.classList.add("hidden");
-      } else {
-        banner.className = "flex items-center gap-3 text-sm bg-amber-50 text-amber-950 border border-amber-300 rounded-xl px-4 py-3";
-        spinner.classList.add("hidden");
-      }
+      $("statusText").textContent = msg;
+      const base = "flex items-center gap-3 text-sm rounded-xl px-4 py-3 border ";
+      $("statusBanner").className = base + (type === "loading" ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+        : type === "success" ? "bg-emerald-100/80 text-emerald-950 border-emerald-300"
+        : "bg-amber-50 text-amber-950 border-amber-300");
+      $("statusSpinner").classList.toggle("hidden", type !== "loading");
     }
 
-    async function fetchNearestPoliceOverpass(lat, lon) {
-      const query = `[out:json][timeout:6];(node["amenity"="police"](around:18000,${lat},${lon});way["amenity"="police"](around:18000,${lat},${lon}););out center 10;`;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5500);
-
-      try {
-        const res = await fetch("https://overpass-api.de/api/interpreter", {
-          method: "POST",
-          body: query,
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data.elements || data.elements.length === 0) return null;
-
-        let best = null;
-        let bestDist = Infinity;
-
-        for (const el of data.elements) {
-          const elLat = el.lat || (el.center && el.center.lat);
-          const elLon = el.lon || (el.center && el.center.lon);
-          if (!elLat || !elLon) continue;
-
-          const tags = el.tags || {};
-          const name = tags.name || tags["official_name"] || "Polizeidienststelle";
-          const dist = haversineKm(lat, lon, elLat, elLon);
-          if (dist < bestDist) {
-            bestDist = dist;
-            const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
-            const cityPart = [tags["addr:postcode"], tags["addr:city"]].filter(Boolean).join(" ");
-            const address = [street, cityPart].filter(Boolean).join(", ");
-
-            best = {
-              name: name,
-              org: tags.operator || null,
-              address: address || null,
-              hours: tags.opening_hours || "24/7 / Notruf 110",
-              phone: tags.phone || tags["contact:phone"] || null,
-              lat: elLat,
-              lon: elLon,
-              distance: dist,
-              fromLiveOsm: true
-            };
-          }
-        }
-        return best;
-      } catch (e) {
-        clearTimeout(timeoutId);
-        return null;
+    async function overpass(query) {
+      for (const url of OVERPASS) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        try {
+          const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), signal: ctrl.signal });
+          clearTimeout(t);
+          if (res.ok) return (await res.json()).elements || [];
+        } catch (e) { clearTimeout(t); }
       }
+      return null; // alle Server nicht erreichbar
+    }
+
+    function toPlace(el, lat, lon) {
+      const elLat = el.lat ?? el.center?.lat, elLon = el.lon ?? el.center?.lon;
+      if (elLat == null || elLon == null) return null;
+      const t = el.tags || {};
+      const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
+      const city = [t["addr:postcode"], t["addr:city"]].filter(Boolean).join(" ");
+      return {
+        name: t.name || t.official_name || null,
+        operator: t.operator || null,
+        address: [street, city].filter(Boolean).join(", ") || null,
+        hours: t.opening_hours || null,
+        phone: t.phone || t["contact:phone"] || null,
+        email: t.email || t["contact:email"] || null,
+        website: t.website || t["contact:website"] || t.url || null,
+        osm: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+        lat: elLat, lon: elLon,
+        distance: haversineKm(lat, lon, elLat, elLon)
+      };
+    }
+
+    function nearest(elements, lat, lon) {
+      return elements.map(e => toPlace(e, lat, lon)).filter(Boolean)
+        .sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || a.distance - b.distance)[0] || null;
+    }
+
+    async function fetchLive(lat, lon) {
+      const a = `(around:30000,${lat},${lon})`;
+      const q = `[out:json][timeout:18];(
+        nwr["amenity"="police"]${a};
+        nwr["office"="forestry"]${a};
+        nwr["government"="forestry"]${a};
+        nwr["name"~"Försterei|Forstamt|Forstrevier|Oberförsterei|Revierförsterei|Forsthaus"]["amenity"!="restaurant"]["tourism"!~"."]${a};
+      );out center tags;`;
+      const els = await overpass(q);
+      if (els === null) return null;
+      const police = els.filter(e => e.tags?.amenity === "police");
+      const forst = els.filter(e => e.tags?.amenity !== "police");
+      return { police: nearest(police, lat, lon), forst: nearest(forst, lat, lon) };
+    }
+
+    function setLink(id, value, href) {
+      const el = $(id);
+      el.textContent = value || NA;
+      if (value) { el.href = href; el.classList.remove("pointer-events-none", "text-stone-400"); }
+      else { el.removeAttribute("href"); el.classList.add("pointer-events-none", "text-stone-400"); }
+    }
+
+    function setBtn(id, href) {
+      const el = $(id);
+      if (href) { el.href = href; el.classList.remove("opacity-40", "pointer-events-none"); }
+      else { el.removeAttribute("href"); el.classList.add("opacity-40", "pointer-events-none"); }
+    }
+
+    const tel = p => p ? "tel:" + p.split(";")[0].replace(/[^\d+]/g, "") : null;
+    const km = d => d < 0.1 ? "Vor Ort" : `${d.toFixed(1)} km`;
+
+    function fillForst(f, stateName, placeName) {
+      $("stateBadge").textContent = stateName;
+      if (!f) {
+        $("revierName").textContent = "Keine Försterei im Umkreis von 30 km in OSM";
+        ["forstamtName", "foresterName", "foresterRole", "officeAddress", "officeHours"].forEach(id => $(id).textContent = "–");
+        $("distanceText").textContent = "– km";
+        setLink("phoneLink", null); setLink("emailLink", null);
+        setBtn("callBtn", null); setBtn("mailBtn", null); setBtn("portalBtn", null);
+        return;
+      }
+      $("revierName").textContent = f.name || "Försterei / Forstamt (ohne Namen)";
+      $("forstamtName").textContent = f.operator || NA;
+      $("distanceText").textContent = km(f.distance);
+      $("foresterName").textContent = f.name || "–";
+      $("foresterRole").textContent = f.operator ? "Betreiber: " + f.operator : "Betreiber: " + NA;
+      $("officeAddress").textContent = f.address || NA;
+      $("officeHours").textContent = f.hours || NA;
+      const mail = f.email ? `mailto:${f.email}?subject=${encodeURIComponent("Anfrage Forstrevier: " + placeName)}` : null;
+      setLink("phoneLink", f.phone, tel(f.phone)); setBtn("callBtn", tel(f.phone));
+      setLink("emailLink", f.email, mail); setBtn("mailBtn", mail);
+      setBtn("portalBtn", f.website || f.osm);
+    }
+
+    function fillPolice(p, stateName) {
+      $("policeStateBadge").textContent = stateName;
+      if (!p) {
+        $("policeName").textContent = "Keine Dienststelle im Umkreis von 30 km in OSM";
+        ["policeOrgName", "policeUnitTitle", "policeAddress"].forEach(id => $(id).textContent = "–");
+        $("policeHours").textContent = "Notruf 110";
+        $("policeDistanceText").textContent = "– km";
+        setLink("policePhoneLink", null); setBtn("policeCallBtn", null); setBtn("policePortalBtn", null);
+        return;
+      }
+      $("policeName").textContent = p.name || "Polizeidienststelle (ohne Namen)";
+      $("policeOrgName").textContent = p.operator || NA;
+      $("policeDistanceText").textContent = km(p.distance);
+      $("policeUnitTitle").textContent = p.name || "–";
+      $("policeSourceTag").textContent = "Nächstgelegene Dienststelle (OSM live)";
+      $("policeAddress").textContent = p.address || NA;
+      $("policeHours").textContent = p.hours || NA;
+      setLink("policePhoneLink", p.phone, tel(p.phone)); setBtn("policeCallBtn", tel(p.phone));
+      setBtn("policePortalBtn", p.website || p.osm);
     }
 
     async function updateLocation(lat, lon, labelOverride = null) {
       initMap(lat, lon);
-      document.getElementById("coordsBadge").textContent = `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
+      $("coordsBadge").textContent = `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
+      setStatus("loading", "Ort und Dienststellen werden live aus OpenStreetMap geladen …");
 
-      let placeName = labelOverride || "Aktueller Standort";
-      let stateName = "Deutschland";
-      let postcode = "";
-      let county = "";
-
+      let placeName = labelOverride || "Aktueller Standort", stateName = "–";
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=de`);
         if (res.ok) {
-          const data = await res.json();
-          const addr = data.address || {};
+          const addr = (await res.json()).address || {};
           const city = addr.city || addr.town || addr.village || addr.municipality || "";
-          postcode = addr.postcode || "";
-          stateName = addr.state || "Deutschland";
-          county = addr.county || "";
-          if (!labelOverride && (city || postcode)) {
-            placeName = `${postcode} ${city}`.trim();
-          }
+          stateName = addr.state || "–";
+          if (!labelOverride && (city || addr.postcode)) placeName = `${addr.postcode || ""} ${city}`.trim();
         }
-      } catch (e) {
-        console.warn("Reverse Geocoding nicht erreichbar:", e);
+      } catch (e) { console.warn("Reverse Geocoding nicht erreichbar:", e); }
+
+      const live = await fetchLive(lat, lon);
+      if (!live) {
+        setStatus("warn", "OpenStreetMap-Server gerade nicht erreichbar. Bitte gleich nochmal versuchen. Im Notfall 110.");
+        fillForst(null, stateName, placeName); fillPolice(null, stateName);
+        return;
       }
+      fillForst(live.forst, stateName, placeName);
+      fillPolice(live.police, stateName);
 
-      const landInfo = LANDESPORTALE[stateName] || {
-        forstamt: `Zuständiges Forstamt (${stateName})`,
-        portal: "https://www.forstliche-versuchsanstalt.de",
-        phone: "+49 30 185290",
-        email: "info@wald-und-forst.de",
-        policeOrg: `Polizei ${stateName}`,
-        policePhone: "110",
-        policePortal: "https://www.polizei.de"
-      };
-
-      // 1. Revierförster ermitteln
-      let nearestRevier = null;
-      let minRevierDist = Infinity;
-      for (const r of REVIERE) {
-        const d = haversineKm(lat, lon, r.lat, r.lon);
-        if (d < minRevierDist) {
-          minRevierDist = d;
-          nearestRevier = r;
-        }
+      [userMarker, revierMarker, policeMarker].forEach(m => m && map.removeLayer(m));
+      revierMarker = policeMarker = null;
+      const pts = [[lat, lon]];
+      userMarker = L.marker([lat, lon]).addTo(map).bindPopup(`<b>Dein Standort</b><br>${esc(placeName)}`).openPopup();
+      if (live.forst) {
+        revierMarker = L.marker([live.forst.lat, live.forst.lon], { icon: createBadgeIcon("#059669", "F") }).addTo(map)
+          .bindPopup(`<b>${esc(live.forst.name || "Försterei")}</b><br>${esc(live.forst.address || "")}`);
+        pts.push([live.forst.lat, live.forst.lon]);
       }
-
-      let activeRevier;
-      if (nearestRevier && minRevierDist <= 28) {
-        activeRevier = { ...nearestRevier, distance: minRevierDist };
-      } else {
-        activeRevier = {
-          name: `Forstrevier ${placeName || county || stateName}`,
-          forstamt: landInfo.forstamt,
-          state: stateName,
-          forester: `Zuständige Revierleitung (${placeName || stateName})`,
-          role: "Revierförster/in über Landesforst-Suche",
-          address: `${placeName}${county ? " (" + county + ")" : ""}`,
-          hours: "Nach telefonischer Vereinbarung",
-          phone: landInfo.phone,
-          email: landInfo.email,
-          lat: lat,
-          lon: lon,
-          portal: landInfo.portal,
-          distance: 0
-        };
+      if (live.police) {
+        policeMarker = L.marker([live.police.lat, live.police.lon], { icon: createBadgeIcon("#075985", "P") }).addTo(map)
+          .bindPopup(`<b>${esc(live.police.name || "Polizei")}</b><br>${esc(live.police.address || "")}`);
+        pts.push([live.police.lat, live.police.lon]);
       }
+      if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50] });
 
-      // 2. Polizeistation ermitteln (Referenz + Live Overpass)
-      let nearestPoliceRef = null;
-      let minPoliceRefDist = Infinity;
-      for (const p of POLIZEI_REFERENZ) {
-        const d = haversineKm(lat, lon, p.lat, p.lon);
-        if (d < minPoliceRefDist) {
-          minPoliceRefDist = d;
-          nearestPoliceRef = p;
-        }
-      }
-
-      const livePolice = await fetchNearestPoliceOverpass(lat, lon);
-      let activePolice;
-
-      if (livePolice) {
-        const matchedRef = nearestPoliceRef && minPoliceRefDist <= 25 ? nearestPoliceRef : null;
-        activePolice = {
-          name: livePolice.name,
-          org: livePolice.org || (matchedRef ? matchedRef.org : landInfo.policeOrg),
-          state: stateName,
-          address: livePolice.address || (matchedRef ? matchedRef.address : `Umgebung ${placeName}`),
-          hours: livePolice.hours,
-          phone: livePolice.phone || (matchedRef ? matchedRef.phone : landInfo.policePhone),
-          lat: livePolice.lat,
-          lon: livePolice.lon,
-          distance: livePolice.distance,
-          portal: matchedRef ? matchedRef.portal : landInfo.policePortal,
-          sourceLabel: "Nächstgelegene Polizeidienststelle (OSM Live)"
-        };
-      } else if (nearestPoliceRef && minPoliceRefDist <= 28) {
-        activePolice = {
-          ...nearestPoliceRef,
-          distance: minPoliceRefDist,
-          sourceLabel: "Zuständiges Polizeirevier / Station"
-        };
-      } else {
-        activePolice = {
-          name: `Polizeirevier / Station ${placeName || county || stateName}`,
-          org: landInfo.policeOrg,
-          state: stateName,
-          address: `${placeName}${county ? " (" + county + ")" : ""}`,
-          hours: "24/7 Notruf 110",
-          phone: landInfo.policePhone,
-          lat: lat,
-          lon: lon,
-          distance: 0,
-          portal: landInfo.policePortal,
-          sourceLabel: "Zuständige Landespolizei"
-        };
-      }
-
-      // UI Revierförster befüllen
-      document.getElementById("stateBadge").textContent = activeRevier.state;
-      document.getElementById("revierName").textContent = activeRevier.name;
-      document.getElementById("forstamtName").textContent = activeRevier.forstamt;
-      document.getElementById("distanceText").textContent = activeRevier.distance > 0 ? `${activeRevier.distance.toFixed(1)} km` : "Vor Ort";
-      document.getElementById("foresterName").textContent = activeRevier.forester;
-      document.getElementById("foresterRole").textContent = activeRevier.role;
-      document.getElementById("officeAddress").textContent = activeRevier.address;
-      document.getElementById("officeHours").textContent = activeRevier.hours;
-
-      const phoneEl = document.getElementById("phoneLink");
-      phoneEl.textContent = activeRevier.phone;
-      phoneEl.href = `tel:${activeRevier.phone.replace(/\s+/g, "")}`;
-      document.getElementById("callBtn").href = phoneEl.href;
-
-      const emailEl = document.getElementById("emailLink");
-      emailEl.textContent = activeRevier.email;
-      emailEl.href = `mailto:${activeRevier.email}?subject=${encodeURIComponent("Anfrage Forstrevier: " + placeName)}`;
-      document.getElementById("mailBtn").href = emailEl.href;
-      document.getElementById("portalBtn").href = activeRevier.portal;
-
-      // UI Polizei befüllen
-      document.getElementById("policeStateBadge").textContent = activePolice.state;
-      document.getElementById("policeName").textContent = activePolice.name;
-      document.getElementById("policeOrgName").textContent = activePolice.org;
-      document.getElementById("policeDistanceText").textContent = activePolice.distance > 0 ? `${activePolice.distance.toFixed(1)} km` : "Vor Ort";
-      document.getElementById("policeUnitTitle").textContent = activePolice.name;
-      document.getElementById("policeSourceTag").textContent = activePolice.sourceLabel;
-      document.getElementById("policeAddress").textContent = activePolice.address;
-      document.getElementById("policeHours").textContent = activePolice.hours;
-
-      const policePhoneEl = document.getElementById("policePhoneLink");
-      policePhoneEl.textContent = activePolice.phone;
-      policePhoneEl.href = `tel:${activePolice.phone.replace(/\s+/g, "")}`;
-      document.getElementById("policeCallBtn").href = policePhoneEl.href;
-      document.getElementById("policePortalBtn").href = activePolice.portal;
-
-      // Karte aktualisieren
-      if (userMarker) map.removeLayer(userMarker);
-      if (revierMarker) map.removeLayer(revierMarker);
-      if (policeMarker) map.removeLayer(policeMarker);
-
-      const markerPoints = [[lat, lon]];
-
-      userMarker = L.marker([lat, lon]).addTo(map)
-        .bindPopup(`<b>Dein Standort</b><br>${placeName}`).openPopup();
-
-      if (activeRevier.distance > 0.2) {
-        revierMarker = L.marker([activeRevier.lat, activeRevier.lon], {
-          icon: createBadgeIcon("#059669", "F")
-        }).addTo(map).bindPopup(`<b>${activeRevier.name}</b><br>${activeRevier.address}`);
-        markerPoints.push([activeRevier.lat, activeRevier.lon]);
-      }
-
-      if (activePolice.distance > 0.1) {
-        policeMarker = L.marker([activePolice.lat, activePolice.lon], {
-          icon: createBadgeIcon("#075985", "P")
-        }).addTo(map).bindPopup(`<b>${activePolice.name}</b><br>${activePolice.address}`);
-        markerPoints.push([activePolice.lat, activePolice.lon]);
-      }
-
-      if (markerPoints.length > 1) {
-        const bounds = L.latLngBounds(markerPoints);
-        map.fitBounds(bounds, { padding: [50, 50] });
-      }
-
-      setStatus("success", `Standort erkannt: ${placeName} (${stateName}) – Zuständiges Forstrevier & Polizeidienststelle angezeigt.`);
+      setStatus("success", `Standort: ${placeName} (${stateName}) – Daten live aus OpenStreetMap.`);
     }
 
     function locateUser() {
       if (!("geolocation" in navigator)) {
-        setStatus("warn", "Dein Browser unterstützt keine GPS-Ortung. Bitte PLZ oder Ort manuell eingeben.");
-        updateLocation(53.8925, 11.4650, "23966 Wismar (Standard)");
+        setStatus("warn", "Keine GPS-Ortung im Browser. Bitte PLZ oder Ort eingeben.");
+        updateLocation(FALLBACK.lat, FALLBACK.lon, FALLBACK.label);
         return;
       }
-
-      setStatus("loading", "GPS-Standort & zuständige Dienststellen werden abgerufen …");
+      setStatus("loading", "GPS-Standort wird ermittelt …");
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          updateLocation(pos.coords.latitude, pos.coords.longitude);
-        },
-        (err) => {
-          setStatus("warn", "Standortfreigabe nicht erteilt oder blockiert. Zeige Standard-Region – du kannst oben jede PLZ/Stadt suchen.");
-          updateLocation(53.8925, 11.4650, "23966 Wismar");
+        pos => updateLocation(pos.coords.latitude, pos.coords.longitude),
+        () => {
+          setStatus("warn", "Standortfreigabe blockiert – zeige Standard-Region. Oben kannst du jede PLZ/Stadt suchen.");
+          updateLocation(FALLBACK.lat, FALLBACK.lon, FALLBACK.label);
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -792,31 +478,23 @@
 
     async function searchPlace(query) {
       if (!query || !query.trim()) return;
-      document.getElementById("searchInput").value = query;
-      setStatus("loading", `Suche Ort „${query}“ & ermittle Dienststellen …`);
+      $("searchInput").value = query;
+      setStatus("loading", `Suche „${query}“ …`);
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=de&limit=1&q=${encodeURIComponent(query)}`);
         const results = await res.json();
-        if (results && results.length > 0) {
+        if (results?.length) {
           const item = results[0];
           await updateLocation(parseFloat(item.lat), parseFloat(item.lon), item.display_name.split(",").slice(0, 2).join(", "));
         } else {
-          setStatus("warn", `Kein Ort für „${query}“ gefunden. Bitte PLZ oder Ortsnamen prüfen.`);
+          setStatus("warn", `Kein Ort für „${query}“ gefunden.`);
         }
-      } catch (e) {
-        setStatus("warn", "Ortssuche momentan nicht erreichbar.");
-      }
+      } catch (e) { setStatus("warn", "Ortssuche momentan nicht erreichbar."); }
     }
 
-    function handleManualSearch(e) {
-      e.preventDefault();
-      searchPlace(document.getElementById("searchInput").value);
-    }
+    function handleManualSearch(e) { e.preventDefault(); searchPlace($("searchInput").value); }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      initMap();
-      locateUser();
-    });
+    window.addEventListener("DOMContentLoaded", () => { initMap(); locateUser(); });
   </script>
 </body>
 </html>

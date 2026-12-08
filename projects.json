@@ -4,7 +4,7 @@
     "title": "Revierförster- & Polizei-Finder",
     "description": "Zuständiges Forstrevier und nächste Polizeidienststelle per GPS oder PLZ/Ort, mit Karte.",
     "category": "Natur & Wald",
-    "status": "Prototyp",
+    "status": "Live-Daten (OSM)",
     "hidden": false
   },
   {
