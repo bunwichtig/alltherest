@@ -99,7 +99,7 @@
                 RF
               </div>
               <div>
-                <div class="text-xs text-stone-500">Nächstgelegene Försterei / Forstamt</div>
+                <div id="forstLabel" class="text-xs text-stone-500">Försterei / Forstamt</div>
                 <div id="foresterName" class="text-base font-bold text-stone-900">–</div>
                 <div id="foresterRole" class="text-xs text-emerald-700 font-medium">Revierförster/in</div>
               </div>
@@ -246,14 +246,14 @@
       </div>
       <div id="map"></div>
       <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-900">
-        <strong>Hinweis:</strong> Alle Angaben werden live aus OpenStreetMap geladen (nächstgelegener Eintrag im Umkreis von 30 km). Das ist nicht zwingend die amtlich zuständige Stelle; fehlende Felder sind in OSM nicht erfasst. In akuten Notfällen immer direkt <strong>110</strong> wählen.
+        <strong>Hinweis:</strong> Forst in Mecklenburg-Vorpommern: amtlich zuständiges Forstamt &amp; Revier live aus dem Geodienst der Landesforst MV. Außerhalb von MV und für die Polizei: nächstgelegener Eintrag aus OpenStreetMap (nicht zwingend zuständig). Fehlende Felder sind in der Quelle nicht erfasst. In akuten Notfällen immer direkt <strong>110</strong> wählen.
       </div>
     </section>
 
   </main>
 
   <footer class="max-w-6xl w-full mx-auto px-4 py-5 text-center text-xs text-stone-500">
-    Revierförster- &amp; Polizeistation-Finder &bull; Geocoding &amp; POI-Daten über OpenStreetMap &bull; Kartenmaterial &copy; OpenStreetMap-Mitwirkende
+    Revierförster- &amp; Polizeistation-Finder &bull; Geocoding &amp; POI-Daten über OpenStreetMap &bull; Forststruktur &copy; Landesforst MV (dl-de/by-nc-1-0) &bull; Kartenmaterial &copy; OpenStreetMap-Mitwirkende
   </footer>
 
   <script>
@@ -278,6 +278,10 @@
         const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        L.tileLayer.wms("https://www.geodaten-mv.de/dienste/forst_struktur_wms", {
+          layers: "reviere", format: "image/png", transparent: true, opacity: 0.6,
+          attribution: "Forststruktur &copy; Landesforst MV"
         }).addTo(map);
         let errs = 0;
         osm.on("tileerror", () => {
@@ -375,6 +379,39 @@
       return els;
     }
 
+    // Amtlich: Forstamt + Revier per WMS GetFeatureInfo (Landesforst MV). Liefert außerhalb MV nichts.
+    const FORST_MV = "https://www.geodaten-mv.de/dienste/forst_struktur_wms";
+    async function forstMV(lat, lon) {
+      const d = 0.001;
+      const url = FORST_MV + "?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=reviere,aemter&QUERY_LAYERS=reviere,aemter&STYLES=&CRS=EPSG:4326"
+        + `&BBOX=${lat - d},${lon - d},${lat + d},${lon + d}&WIDTH=101&HEIGHT=101&I=50&J=50&FEATURE_COUNT=1&INFO_FORMAT=application/vnd.ogc.gml`;
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const xml = new DOMParser().parseFromString(await (await fetch(url, { signal: ctrl.signal })).text(), "text/xml");
+        const get = (sel, tag) => xml.querySelector(sel)?.getElementsByTagName(tag)[0]?.textContent?.trim() || null;
+        const amt = get("aemter_feature", "fa_txt");
+        if (!amt) return null;
+        const strasse = get("aemter_feature", "strasse"), plz = get("aemter_feature", "plz"), ort = get("aemter_feature", "ort");
+        const web = get("aemter_feature", "internet");
+        return {
+          official: true,
+          revier: get("reviere_feature", "fr_txt"),
+          amt, leiter: get("aemter_feature", "fa_leiter"),
+          address: [strasse, [plz, ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null,
+          phone: get("aemter_feature", "telefon"),
+          email: get("aemter_feature", "email"),
+          website: web ? web.replace(/^http:/, "https:") : null
+        };
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    }
+
+    async function geocode(q) {
+      try {
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=de&limit=1&q=${encodeURIComponent(q)}`)).json();
+        return r?.length ? { lat: +r[0].lat, lon: +r[0].lon } : null;
+      } catch (e) { return null; }
+    }
+
     function setLink(id, value, href) {
       const el = $(id);
       el.textContent = value || NA;
@@ -401,6 +438,22 @@
         setBtn("callBtn", null); setBtn("mailBtn", null); setBtn("portalBtn", null);
         return;
       }
+      if (f.official) {
+        $("forstLabel").textContent = "Amtlich zuständig (Landesforst MV)";
+        $("revierName").textContent = f.revier ? "Forstrevier " + f.revier : "Forstamt " + f.amt;
+        $("forstamtName").textContent = "Forstamt " + f.amt + " – Landesforst MV";
+        $("distanceText").textContent = f.distance != null ? km(f.distance) : "zuständig";
+        $("foresterName").textContent = "Forstamt " + f.amt;
+        $("foresterRole").textContent = f.leiter ? "Forstamtsleitung: " + f.leiter : "Landesforst MV";
+        $("officeAddress").textContent = f.address || NA.replace("OSM", "Quelle");
+        $("officeHours").textContent = "keine Angabe in Quelle";
+        const mail = f.email ? `mailto:${f.email}?subject=${encodeURIComponent("Anfrage Forstrevier " + (f.revier || "") + ": " + placeName)}` : null;
+        setLink("phoneLink", f.phone, tel(f.phone)); setBtn("callBtn", tel(f.phone));
+        setLink("emailLink", f.email, mail); setBtn("mailBtn", mail);
+        setBtn("portalBtn", f.website);
+        return;
+      }
+      $("forstLabel").textContent = "Nächstgelegene Försterei (OSM, nicht amtlich)";
       $("revierName").textContent = f.name || "Försterei / Forstamt (ohne Namen)";
       $("forstamtName").textContent = f.operator || NA;
       $("distanceText").textContent = km(f.distance);
@@ -472,16 +525,23 @@
           }
           return els;
         }),
-        liveQuery("forst", lat, lon).then(els => {
-          if (stale()) return els;
-          const f = els && nearest(els, lat, lon);
+        forstMV(lat, lon).then(async off => {
+          if (off) {
+            const pos = off.address && await geocode(off.address);
+            if (pos) Object.assign(off, pos, { distance: haversineKm(lat, lon, pos.lat, pos.lon) });
+            return { off };
+          }
+          return { els: await liveQuery("forst", lat, lon) };
+        }).then(({ off, els }) => {
+          if (stale()) return els || off;
+          const f = off || (els && nearest(els, lat, lon));
           fillForst(f, stateName, placeName);
-          if (f) {
+          if (f && f.lat != null) {
             revierMarker = L.marker([f.lat, f.lon], { icon: createBadgeIcon("#059669", "F") }).addTo(map)
-              .bindPopup(`<b>${esc(f.name || "Försterei")}</b><br>${esc(f.address || "")}`);
+              .bindPopup(`<b>${esc(f.official ? "Forstamt " + f.amt : (f.name || "Försterei"))}</b><br>${esc(f.address || "")}`);
             pts.push([f.lat, f.lon]); fit();
           }
-          return els;
+          return els || off;
         })
       ]);
       if (stale()) return;
