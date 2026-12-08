@@ -403,10 +403,8 @@
       const cfg = QUELLEN[stateName] || null;
       setOverlay(cfg);
       if (!cfg || cfg.type !== "wms" || !window.ForstAdapter) return { cfg, off: null };
-      const key = `rpf:amt:${stateName}:${lat.toFixed(3)},${lon.toFixed(3)}`;
-      let off = cacheGet(key);
-      if (!off) { off = await ForstAdapter.query(cfg, lat, lon); if (off) cacheSet(key, off); }
-      return { cfg, off };
+      // Amtliche Dienste sind schnell – immer live abfragen (kein Cache), damit Listen-Updates sofort greifen
+      return { cfg, off: await ForstAdapter.query(cfg, lat, lon) };
     }
 
     async function geocode(q) {
