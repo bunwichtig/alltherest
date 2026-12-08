@@ -4,7 +4,11 @@
     const out = [];
     if (/json/.test(format)) {
       const j = JSON.parse(text);
-      (j.features || []).forEach(f => out.push(Object.assign({}, f.properties || f.attributes || {})));
+      (j.features || []).forEach(f => {
+        const o = {}; // Schlüssel trimmen (NRW liefert z. B. "PLZ ")
+        Object.entries(f.properties || f.attributes || {}).forEach(([k, v]) => { o[k.trim()] = v; });
+        out.push(o);
+      });
       return out;
     }
     if (/gml|xml/.test(format)) {
