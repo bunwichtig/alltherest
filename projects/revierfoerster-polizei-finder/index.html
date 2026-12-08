@@ -357,7 +357,9 @@
 
     function nearest(elements, lat, lon) {
       return elements.map(e => toPlace(e, lat, lon)).filter(Boolean)
-        .sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || a.distance - b.distance)[0] || null;
+        // Rang: Entfernung, vollständige Einträge (Name/Adresse/Telefon) bekommen je 3 km Bonus
+        .map(p => ({ p, score: p.distance - (p.name ? 3 : 0) - (p.address ? 3 : 0) - (p.phone ? 3 : 0) }))
+        .sort((a, b) => a.score - b.score)[0]?.p || null;
     }
 
     async function liveQuery(kind, lat, lon) {
@@ -433,7 +435,9 @@
       setBtn("policePortalBtn", p.website || p.osm);
     }
 
+    let reqId = 0;
     async function updateLocation(lat, lon, labelOverride = null) {
+      const my = ++reqId, stale = () => my !== reqId;
       initMap(lat, lon);
       $("coordsBadge").textContent = `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
       setStatus("loading", "Ort und Dienststellen werden live aus OpenStreetMap geladen …");
@@ -458,6 +462,7 @@
 
       const [polEls, forstEls] = await Promise.all([
         liveQuery("police", lat, lon).then(els => {
+          if (stale()) return els;
           const p = els && nearest(els, lat, lon);
           fillPolice(p, stateName);
           if (p) {
@@ -468,6 +473,7 @@
           return els;
         }),
         liveQuery("forst", lat, lon).then(els => {
+          if (stale()) return els;
           const f = els && nearest(els, lat, lon);
           fillForst(f, stateName, placeName);
           if (f) {
@@ -478,6 +484,7 @@
           return els;
         })
       ]);
+      if (stale()) return;
       if (!polEls && !forstEls) {
         setStatus("warn", "OpenStreetMap-Server gerade überlastet. Bitte gleich nochmal versuchen. Im Notfall 110.");
         return;
